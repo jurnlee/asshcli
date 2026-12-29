@@ -20,7 +20,7 @@
 | 产物 | 平台 | 用途 |
 |---|---|---|
 | `asshcli-windows-x86_64.exe` | Windows 10+ | 直装 |
-| `asshcli-windows-x86_64.zip` | Windows 10+ | winget / scoop 源 |
+| `asshcli-windows-x86_64.zip` | Windows 10+ | scoop 源 / 便携分发（**exe + SKILL.md**） |
 | `asshcli-linux-x86_64` | glibc ≥ 2.35（ubuntu 22.04 基线） | 直装 / brew on Linux |
 | `asshcli-macos-x86_64` / `asshcli-macos-aarch64` | macOS 12+（Intel / Apple Silicon） | 直装 / tap |
 | `asshcli_<ver>_amd64.deb` / `asshcli-<ver>.x86_64.rpm` | Linux | 本地包安装 |
@@ -73,9 +73,10 @@ cat "$W/r.json"                   # → {"status": "ok"}
 
 ### 5.2 scoop
 
-- 建 bucket 仓库（如 `<owner>/scoop-bucket`），把 `packaging/scoop/asshcli.json` 填好占位符放进去；
+- bucket 仓库：[jurnlee/scoop-bucket](https://github.com/jurnlee/scoop-bucket)（通用 bucket，未来可挂更多软件）；
+- 清单在 `bucket/asshcli.json`，指向 Release 里的 `asshcli-windows-x86_64.zip`（内含 `asshcli.exe` + `SKILL.md`）；
 - 每次发布后更新 `version` / `hash`（哈希 = zip 的 `.sha256`；`checkver: "github"` + `autoupdate` 已配好，hash 也可用 [autoupdate hash 提取语法](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifest-Autoupdate#hash-extraction) 指向 `SHA256SUMS` 免手动）；
-- 用户侧一次性：`scoop bucket add <name> <repo-url>`。
+- 用户侧一次性：`scoop bucket add jurnlee`（仓库名为 `scoop-bucket` 时可免 URL）。
 
 ### 5.3 Homebrew
 

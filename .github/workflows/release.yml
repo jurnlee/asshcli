@@ -106,11 +106,12 @@ jobs:
           find artifacts -type f -exec mv {} rel/ \;
           ls -la rel/
 
-      - name: windows zip (for winget / scoop)
+      - name: windows zip (for scoop / 便携分发，含单文件 exe 与 SKILL 文件)
         run: |
           mkdir -p zipdir
           cp rel/asshcli-windows-x86_64.exe zipdir/asshcli.exe
-          (cd zipdir && zip -q ../rel/asshcli-windows-x86_64.zip asshcli.exe)
+          cp SKILL.md zipdir/SKILL.md
+          (cd zipdir && zip -q ../rel/asshcli-windows-x86_64.zip asshcli.exe SKILL.md)
           rm -rf zipdir
 
       - name: sha256 for zip
