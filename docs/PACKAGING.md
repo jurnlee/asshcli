@@ -53,6 +53,12 @@ cat "$W/r.json"                   # → {"status": "ok"}
 
 ## 4. 发布流程
 
+> **v1.0.0 实录（2026-12-29）**：GitHub macOS runner 容量不足导致 macos 双架构 job
+> 排队超时，CI 的 release job（needs: build 全绿才跑）被卡住。当时做法：本地构建
+> Windows 产物后 `gh release create v1.0.0 <资产...>` 手动发布 scoop 所需资产；
+> CI 的 run 之后用 `gh run rerun --failed` 补跑 macOS，全绿后 release job 会把
+> Linux/macOS 资产**补进同一个 Release**（softprops action 对已存在 Release 是更新语义）。
+
 1. 改 `scripts/asshcli.py` 的 `__version__`（**版本单源**，pyproject 与 CI 都从这读）；
 2. 提交后打 tag：`git tag v<版本> && git push origin v<版本>`；
 3. CI（`.github/workflows/release.yml`）自动执行：
@@ -73,10 +79,11 @@ cat "$W/r.json"                   # → {"status": "ok"}
 
 ### 5.2 scoop
 
-- bucket 仓库：[jurnlee/scoop-bucket](https://github.com/jurnlee/scoop-bucket)（通用 bucket，未来可挂更多软件）；
+- bucket 仓库：[jurnlee/scoop-bucket](https://github.com/jurnlee/scoop-bucket)（通用 bucket，未来可挂更多软件），**已上线**；
 - 清单在 `bucket/asshcli.json`，指向 Release 里的 `asshcli-windows-x86_64.zip`（内含 `asshcli.exe` + `SKILL.md`）；
-- 每次发布后更新 `version` / `hash`（哈希 = zip 的 `.sha256`；`checkver: "github"` + `autoupdate` 已配好，hash 也可用 [autoupdate hash 提取语法](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifest-Autoupdate#hash-extraction) 指向 `SHA256SUMS` 免手动）；
-- 用户侧一次性：`scoop bucket add jurnlee`（仓库名为 `scoop-bucket` 时可免 URL）。
+- 用户安装：`scoop bucket add jurnlee https://github.com/jurnlee/scoop-bucket`（短格式 `scoop bucket add jurnlee` 依赖 Scoop 的仓库发现缓存，新仓库需等其收录或先用显式 URL）；
+- 每次发布后更新 `version` / `hash`（哈希 = zip 的 `.sha256`；`checkver: "github"` + `autoupdate` 已配好，hash 经 autoupdate 从 zip 的 `.sha256` 资产自动提取，正常发布后无需手动改清单）；
+- 2026-12-29 实测：`bucket add → install → shim → asshcli --version → status` 全链路通过，且已装的旧 `~/.asshcli/` 数据无缝接管。
 
 ### 5.3 Homebrew
 
