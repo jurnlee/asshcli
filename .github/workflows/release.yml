@@ -1,0 +1,149 @@
+# 发布流水线：tag → 三平台四产物单文件二进制 → GitHub Release。
+#
+# 设计依据: docs/specs/2026-12-29-standalone-cli-packaging-design.md §6-§8。
+# PyPI 发布刻意缺席（二期，绑定源码级包化迁移，见设计 §4.2）。
+# winget/scoop/homebrew 清单更新是人工步骤，PACKAGING.md 有操作手册。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  # 与 packaging/asshcli.spec 的构建口径一致
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  build:
+    name: build ${{ matrix.platform }}-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: windows, arch: x86_64, ext: .exe }
+          - { os: ubuntu-22.04, platform: linux, arch: x86_64, ext: "" }
+          - { os: macos-13, platform: macos, arch: x86_64, ext: "" }
+          - { os: macos-14, platform: macos, arch: aarch64, ext: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: install build deps
+        run: python -m pip install . pyinstaller
+
+      - name: build onefile binary
+        run: >
+          pyinstaller packaging/asshcli.spec --noconfirm
+          --distpath dist --workpath build/pyi
+
+      - name: rename artifact
+        shell: bash
+        run: |
+          mkdir -p out
+          mv "dist/asshcli${{ matrix.ext }}" \
+             "out/asshcli-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.ext }}"
+
+      - name: ad-hoc codesign (macOS)
+        if: matrix.platform == 'macos'
+        run: codesign --sign --force "out/asshcli-${{ matrix.platform }}-${{ matrix.arch }}"
+
+      - name: smoke test (frozen path)
+        shell: bash
+        env:
+          ASSHCLI_TEST_MODE: "1"
+        run: |
+          BIN="out/asshcli-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.ext }}"
+          TMPDATA="$(mktemp -d)"
+          export ASSHCLI_DATA_DIR="$TMPDATA"
+          "$BIN" --version
+          "$BIN" list
+
+      - name: sha256
+        shell: bash
+        working-directory: out
+        run: sha256sum "asshcli-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.ext }}" > "asshcli-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.ext }}.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asshcli-${{ matrix.platform }}-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    name: assemble & publish
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: verify tag matches __version__ (single source of truth)
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PY_VERSION="$(python -c "import re,pathlib; src=pathlib.Path('scripts/asshcli.py').read_text(encoding='utf-8'); m=re.search(r'^__version__ = \"([^\"]+)\"', src, re.M); print(m.group(1))")"
+          if [ "$TAG_VERSION" != "$PY_VERSION" ]; then
+            echo "::error::tag v$TAG_VERSION 与 scripts/asshcli.py __version__ ($PY_VERSION) 不一致"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: flatten artifacts
+        run: |
+          mkdir -p rel
+          find artifacts -type f -exec mv {} rel/ \;
+          ls -la rel/
+
+      - name: windows zip (for winget / scoop)
+        run: |
+          mkdir -p zipdir
+          cp rel/asshcli-windows-x86_64.exe zipdir/asshcli.exe
+          (cd zipdir && zip -q ../rel/asshcli-windows-x86_64.zip asshcli.exe)
+          rm -rf zipdir
+
+      - name: sha256 for zip
+        run: (cd rel && sha256sum asshcli-windows-x86_64.zip > asshcli-windows-x86_64.zip.sha256)
+
+      - name: build deb / rpm (nfpm)
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          VERSION_NUM="${VERSION#v}"
+          curl -sfL -o nfpm.deb \
+            https://github.com/goreleaser/nfpm/releases/latest/download/nfpm_amd64.deb
+          sudo dpkg -i nfpm.deb
+          export VERSION="$VERSION_NUM"
+          nfpm package -f packaging/nfpm.yaml -p deb \
+            -t "rel/asshcli_${VERSION_NUM}_amd64.deb"
+          nfpm package -f packaging/nfpm.yaml -p rpm \
+            -t "rel/asshcli-${VERSION_NUM}.x86_64.rpm"
+
+      - name: publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            rel/asshcli-windows-x86_64.exe
+            rel/asshcli-windows-x86_64.exe.sha256
+            rel/asshcli-windows-x86_64.zip
+            rel/asshcli-windows-x86_64.zip.sha256
+            rel/asshcli-linux-x86_64
+            rel/asshcli-linux-x86_64.sha256
+            rel/asshcli-macos-x86_64
+            rel/asshcli-macos-x86_64.sha256
+            rel/asshcli-macos-aarch64
+            rel/asshcli-macos-aarch64.sha256
+            rel/asshcli_*_amd64.deb
+            rel/asshcli-*.x86_64.rpm
+          generate_release_notes: true

@@ -1,0 +1,25 @@
+# nfpm 打包配置 —— 从 PyInstaller 产物出 deb/rpm。
+#
+# CI 用法（见 .github/workflows/release.yml）：
+#   nfpm package -f packaging/nfpm.yaml -p deb \
+#     -t dist/asshcli_${VERSION}_amd64.deb
+#
+# ${VERSION} 经环境变量注入（nfpm 支持 env 模板），须为不带 v 前缀的
+# 语义版本，与 asshcli.__version__ 一致（流水线先做一致性校验）。
+name: asshcli
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: asshcli contributors <noreply@github.com>
+description: |-
+  AI 可用的 SSH 通道，密码不进入 AI 上下文。
+  Single-file SSH CLI for AI agents; credentials never enter agent context.
+homepage: https://github.com/asshcli/asshcli
+license: MIT
+contents:
+  - src: dist/asshcli-linux-x86_64
+    dst: /usr/bin/asshcli
+    file_info:
+      mode: 0755

@@ -1,0 +1,58 @@
+# 包化基座：同一份源码树（scripts/）同时供给
+#   1) PyInstaller 冻结构建（packaging/asshcli.spec，v1 主渠道）
+#   2) pip/uv 安装（`pip install .`，本地验证用；PyPI 上架推迟到二期，
+#      与源码级包化迁移绑定 —— 见 docs/specs/2026-12-29 §4.2）
+#
+# 注意：wheel 会把 `lib` 作为顶层包发布（与源码形态同名）。这是已知且
+# 接受的 v1 姿态：二进制渠道不经 site-packages，skill 形态靠 sys.path
+# 注入，都不受影响；`from lib import ...` 有 50+ 处，改名留待二期包化。
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asshcli"
+dynamic = ["version"]
+description = "AI 可用的 SSH 通道，密码不进入 AI 上下文"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "asshcli contributors" }]
+keywords = ["ssh", "agent", "cli", "credentials"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Security",
+]
+dependencies = [
+    "paramiko",
+    "cryptography",
+    "keyring",
+    "tomli-w",
+    'tomli; python_version < "3.11"',
+]
+
+[project.urls]
+Homepage = "https://github.com/asshcli/asshcli"
+Documentation = "https://github.com/asshcli/asshcli#readme"
+
+[project.scripts]
+asshcli = "asshcli:main"
+
+[tool.setuptools]
+package-dir = { "" = "scripts" }
+packages = ["lib"]
+py-modules = ["asshcli", "console_setup"]
+
+[tool.setuptools.dynamic]
+version = { attr = "asshcli.__version__" }
