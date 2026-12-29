@@ -16,7 +16,7 @@ maintainer: asshcli contributors <noreply@github.com>
 description: |-
   AI 可用的 SSH 通道，密码不进入 AI 上下文。
   Single-file SSH CLI for AI agents; credentials never enter agent context.
-homepage: https://github.com/asshcli/asshcli
+homepage: https://github.com/jurnlee/asshcli
 license: MIT
 contents:
   - src: dist/asshcli-linux-x86_64

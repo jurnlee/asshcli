@@ -6,23 +6,23 @@
 #   3. 用户：brew tap <owner>/asshcli && brew install asshcli
 class Asshcli < Formula
   desc "AI 可用的 SSH 通道，密码不进入 AI 上下文"
-  homepage "https://github.com/{{OWNER}}/asshcli"
+  homepage "https://github.com/jurnlee/asshcli"
   version "{{VERSION}}"
   license "MIT"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/{{OWNER}}/asshcli/releases/download/v{{VERSION}}/asshcli-macos-x86_64"
+      url "https://github.com/jurnlee/asshcli/releases/download/v{{VERSION}}/asshcli-macos-x86_64"
       sha256 "{{SHA256_MACOS_X86_64}}"
     else
-      url "https://github.com/{{OWNER}}/asshcli/releases/download/v{{VERSION}}/asshcli-macos-aarch64"
+      url "https://github.com/jurnlee/asshcli/releases/download/v{{VERSION}}/asshcli-macos-aarch64"
       sha256 "{{SHA256_MACOS_AARCH64}}"
     end
   end
 
   on_linux do
     if Hardware::CPU.intel?
-      url "https://github.com/{{OWNER}}/asshcli/releases/download/v{{VERSION}}/asshcli-linux-x86_64"
+      url "https://github.com/jurnlee/asshcli/releases/download/v{{VERSION}}/asshcli-linux-x86_64"
       sha256 "{{SHA256_LINUX_X86_64}}"
     end
   end

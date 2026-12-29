@@ -7,21 +7,21 @@
 #      manifests/<标识符首字母>/<标识符>/<版本>/ 三个同名文件
 #      （文件名后缀分别是 .yaml / .installer.yaml / .locale.en-US.yaml）
 #
-# 占位符：{{PACKAGE_ID}} {{VERSION}} {{OWNER}} {{REPO}} {{SHA256_ZIP}}
+# 占位符：{{VERSION}} {{SHA256_ZIP}}（每次发布填；owner 已定为 jurnlee）
 
 # ---- <ID>.yaml（版本清单）----
-PackageIdentifier: {{PACKAGE_ID}}
+PackageIdentifier: Jurnlee.Asshcli
 PackageVersion: {{VERSION}}
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.6.0
 
 # ---- <ID>.installer.yaml（安装清单）----
-PackageIdentifier: {{PACKAGE_ID}}
+PackageIdentifier: Jurnlee.Asshcli
 PackageVersion: {{VERSION}}
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/{{OWNER}}/{{REPO}}/releases/download/v{{VERSION}}/asshcli-windows-x86_64.zip
+    InstallerUrl: https://github.com/jurnlee/asshcli/releases/download/v{{VERSION}}/asshcli-windows-x86_64.zip
     InstallerType: zip
     InstallerSha256: {{SHA256_ZIP}}
     NestedInstallerType: portable
@@ -34,12 +34,12 @@ ManifestType: installer
 ManifestVersion: 1.6.0
 
 # ---- <ID>.locale.en-US.yaml（元数据清单）----
-PackageIdentifier: {{PACKAGE_ID}}
+PackageIdentifier: Jurnlee.Asshcli
 PackageVersion: {{VERSION}}
 PackageLocale: en-US
-Publisher: {{PUBLISHER}}
+Publisher: Jurnlee
 PackageName: asshcli
-PackageUrl: https://github.com/{{OWNER}}/{{REPO}}
+PackageUrl: https://github.com/jurnlee/asshcli
 License: MIT
 ShortDescription: Single-file SSH CLI for AI agents; credentials never enter agent context.
 Description: |-

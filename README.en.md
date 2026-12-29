@@ -373,7 +373,7 @@ Releases and drop it on your PATH.
 
 **Option A — download the release** (skill distribution, simplest)
 
-Grab `asshcli-skill-vX.Y.Z.zip` from [Releases](https://github.com/Hayuuka/asshcli/releases/latest)
+Grab `asshcli-skill-vX.Y.Z.zip` from [Releases](https://github.com/jurnlee/asshcli/releases/latest)
 and unzip it into a skills directory:
 
 - User level (all projects): `~/.workbuddy/skills/asshcli/`
@@ -382,7 +382,7 @@ and unzip it into a skills directory:
 **Option B — git clone**
 
 ```bash
-git clone https://github.com/Hayuuka/asshcli.git ~/.workbuddy/skills/asshcli
+git clone https://github.com/jurnlee/asshcli.git ~/.workbuddy/skills/asshcli
 ```
 
 ### 2. Use it

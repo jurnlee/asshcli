@@ -1,12 +1,12 @@
 {
     "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
     "version": "{{VERSION}}",
-    "homepage": "https://github.com/{{OWNER}}/asshcli",
+    "homepage": "https://github.com/jurnlee/asshcli",
     "description": "AI 可用的 SSH 通道，密码不进入 AI 上下文（Single-file SSH CLI for AI agents）",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/{{OWNER}}/asshcli/releases/download/v{{VERSION}}/asshcli-windows-x86_64.zip",
+            "url": "https://github.com/jurnlee/asshcli/releases/download/v{{VERSION}}/asshcli-windows-x86_64.zip",
             "hash": "{{SHA256_ZIP}}"
         }
     },
@@ -15,7 +15,7 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/{{OWNER}}/asshcli/releases/download/v{{VERSION}}/asshcli-windows-x86_64.zip"
+                "url": "https://github.com/jurnlee/asshcli/releases/download/v{{VERSION}}/asshcli-windows-x86_64.zip"
             }
         }
     }

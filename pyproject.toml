@@ -43,8 +43,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/asshcli/asshcli"
-Documentation = "https://github.com/asshcli/asshcli#readme"
+Homepage = "https://github.com/jurnlee/asshcli"
+Documentation = "https://github.com/jurnlee/asshcli#readme"
 
 [project.scripts]
 asshcli = "asshcli:main"
