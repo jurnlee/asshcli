@@ -356,7 +356,22 @@ project level, ever).
 
 ### 1. Install
 
-**Option A — download the release** (simplest)
+**Option 0 — single-file binary (recommended, no Python needed)**
+
+Install via a package manager and call `asshcli <command>` from anywhere:
+
+```bash
+winget install <package-id>       # Windows
+scoop bucket add <bucket> && scoop install asshcli
+brew tap <owner>/asshcli && brew install asshcli
+sudo apt install ./asshcli_*_amd64.deb   # deb / rpm attached to Releases
+```
+
+See [docs/PACKAGING.md](docs/PACKAGING.md) for channel details and the release
+process; without a package manager, download the binary for your platform from
+Releases and drop it on your PATH.
+
+**Option A — download the release** (skill distribution, simplest)
 
 Grab `asshcli-skill-vX.Y.Z.zip` from [Releases](https://github.com/Hayuuka/asshcli/releases/latest)
 and unzip it into a skills directory:

@@ -17,9 +17,16 @@ agent_created: true
 
 ## 调用
 
+如果 PATH 里已有 `asshcli` 命令（单文件版，经 winget / scoop / brew / `.deb` 安装，
+见 docs/PACKAGING.md），**优先直接调用它**，跳过下面整段探测与 `uv run` 包装：
+
+```pwsh
+asshcli run 主机 "df -h"
+```
+
 脚本在本 skill 目录的 `scripts/asshcli.py`，当前目录不是 skill 目录时先 `cd`过去或拼绝对路径。
 
-先检查`python` / `py` / `python3`命令是否可用，可用则直接运行脚本，如果 **三个命令都不存在**（`command not found`），说明机器没装 Python。
+先检查`python` / `py` / `python3`命令是否可用，可用则直接运行脚本，如果 **三个命令都不存在**（`command not found`），说明 python 命令本身不存在——机器没装 Python（单文件版 CLI 不受此限，它不依赖 Python）。
 再检查已有的包管理器（winget / apt / brew / **uv**）。
 
 如果没有`uv`，直接**询问用户是否代装python**, 装完重试；

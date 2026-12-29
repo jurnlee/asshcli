@@ -317,7 +317,20 @@ python scripts/asshcli.py manage teamkey list   # 看存过哪些团队
 
 ### 1. 安装
 
-**方式一：AI 安装**
+**方式零：单文件版（推荐，免 Python）**
+
+经包管理器安装后任何目录直接 `asshcli <子命令>`，不需要机器上有 Python：
+
+```bash
+winget install <包标识符>        # Windows
+scoop bucket add <bucket> && scoop install asshcli
+brew tap <owner>/asshcli && brew install asshcli
+sudo apt install ./asshcli_*_amd64.deb   # deb / rpm 附在 Releases
+```
+
+渠道详情与发布流程见 [docs/PACKAGING.md](docs/PACKAGING.md)；没有包管理器时直接从 Releases 下载对应平台的二进制放进 PATH 即可。
+
+**方式一：AI 安装（skill 形态）**
 
 给AI发送：帮我安装 https://github.com/jurnlee/asshcli.git 这个技能到本地
 

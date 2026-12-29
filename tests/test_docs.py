@@ -142,8 +142,9 @@ def main() -> int:
     check("无悬空的「见）」引用", "见）" not in manage_usage, manage_usage)
     import inspect
 
-    check("版本号 1.0.0（新版本重构起点）",
-          "asshcli 1.0.0" in inspect.getsource(asshcli.main),
+    check("版本号单源 __version__（2026-12-29 包化设计 §4.1）",
+          'f"asshcli {__version__}"' in inspect.getsource(asshcli.main)
+          and asshcli.__version__ == "1.0.0",
           inspect.getsource(asshcli.main)[-200:])
 
     print("\n== 状态码 ==")

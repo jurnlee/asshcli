@@ -10,7 +10,7 @@
 
 1. **Vault 凭据永不进入 agent 上下文** —— 由进程层保证（独立窗口输入、密文落盘、解密只发生在 asshcli 进程内），与分发形态（skill / MCP / CLI）正交。项目共享凭据是用户显式声明的非秘密：明文档（shared_password）对 repo 读者与 agent 可见是用户自担的授权决定；加密档（shared_password_enc）密钥（团队口令）存各人 vault，解密只发生在 asshcli 进程内，与 vault 凭据同级防护。工具的职责是让边界显式、可见、可审计，不是替用户禁止。
 2. **一次配置，全 agent 共用** —— 凭据与个人数据（vault / known_hosts / audit）固定在 `~/.asshcli/`，与 skill 安装位置无关；主机**定义**与策略可另由项目级 `.asshcli/hosts.toml` 随 git 共享（2026-11-17）：加载时自动合并，同名用户级优先。**私钥**永不下沉项目级；密码可经用户显式声明（shared_password）随项目共享——那是授权，不是泄漏。
-3. **skill 是主分发形态** —— 上下文经济学适配（平时仅一行元数据驻留，触发时加载正文，会话内复用）。MCP 是后续适配器，观察到 agent 误读协议的实际证据再启动。
+3. **skill 是主分发形态** —— 上下文经济学适配（平时仅一行元数据驻留，触发时加载正文，会话内复用）。MCP 是后续适配器，观察到 agent 误读协议的实际证据再启动。（2026-12-29 补注：winget/scoop/brew/apt 可装的单文件 CLI 是同一代码库的替代**安装方式**，不是新分发形态——同一入口（`asshcli.main`）、同一协议（protocol.md 零变化）、同一数据目录（`~/.asshcli/`）；SKILL.md 在 PATH 检测到 `asshcli` 时优先直调。见 docs/specs/2026-12-29-standalone-cli-packaging-design.md 与 docs/PACKAGING.md。）
 4. **状态码协议是契约**（references/protocol.md）—— 只增不改；agent 面任何演进不得破坏现有判定规则。nonce 防伪造是增量扩展。
 5. **诚实声明安全边界** —— 本地策略 ≠ 安全边界（是防手滑）；同 UID 进程挡不住（OS 边界）；audit 同 UID 可篡改（记录不是阻止）。安全上限唯一由服务端强制决定；其余一切是纵深、留痕与封顶。
 
