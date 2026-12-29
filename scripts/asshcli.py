@@ -20,6 +20,10 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 from lib import paths  # noqa: E402
 from lib.lock import LockTimeout  # noqa: E402
 
+# 版本单源：pyproject.toml 经 [tool.setuptools.dynamic] 从这里读，
+# 发布流水线校验它与 git tag 一致（docs/specs/2026-12-29 §4.1）。
+__version__ = "1.0.0"
+
 _SELF = Path(__file__).resolve()
 
 USAGE = """\
@@ -157,6 +161,9 @@ def _manual_cmd(sub: str) -> str:
     # 这个环境里弹窗撑不住时，manual 的 config 自动变成 --here
     if sub == "config" and paths.no_window_marker().exists():
         sub = "config --here"
+    if getattr(sys, "frozen", False):
+        # 单文件版已装进 PATH（winget/scoop/brew/...），指引直接用命令本身
+        return f"asshcli {sub}"
     return f'python "{_SELF}" {sub}'
 
 
@@ -397,6 +404,10 @@ def cmd_setup(argv: list[str]) -> int:
     from lib import runtime
 
     _parse(argv, set())
+    if getattr(sys, "frozen", False):
+        # 单文件版依赖已内嵌（runtime.ensure 冻结时早退），setup 无事可做
+        _say("[ok] 单文件版已内置运行环境，无需 setup")
+        return 0
     try:
         runtime.ensure()
     except runtime.PythonTooOldError as exc:
@@ -1197,6 +1208,7 @@ def cmd_status(argv: list[str]) -> int:
     from lib import store, vault
 
     _parse(argv, set())
+    _say(f"版本：    {__version__}")
     _say(f"数据目录：{paths.data_dir()}")
     _say(f"密码库：  {paths.vault_file()}" +
          ("（存在）" if paths.vault_file().exists() else "（不存在）"))
@@ -2021,19 +2033,31 @@ MANAGE_COMMANDS = {
 
 def main(argv: list[str] | None = None) -> int:
     _setup_io()
+    args = list(sys.argv[1:] if argv is None else argv)
+
+    # 冻结形态：配置向导由 exe 拉起自己（lib/console._console_target），
+    # 等价于脚本形态的 `python console_setup.py <task> ...`。这里只转发，
+    # 门禁在 console_setup.main 里（同 ASSHCLI_DATA_DIR 那道门 +
+    # argv[5] 钉死数据目录），必须发生在本进程的拒绝检查之前——
+    # 否则同一条环境变量会先在这里被拒一次，与脚本形态语义不一致。
+    if args[:1] == ["--console-task"]:
+        sys.argv = [sys.argv[0]] + args[1:]
+        import console_setup  # noqa: E402
+
+        return console_setup.main()
+
     # ASSHCLI_DATA_DIR 是路径类保护的根：只在显式测试模式下生效。
     # 拒绝发生在一切数据访问之前。
     refusal = paths.override_without_test_mode()
     if refusal:
         _warn(f"[asshcli] {refusal}")
         return 3
-    args = list(sys.argv[1:] if argv is None else argv)
 
     if not args or args[0] in ("-h", "--help", "help"):
         _say(_usage_text())
         return 0
     if args[0] in ("-V", "--version", "version"):
-        _say("asshcli 1.0.0")
+        _say(f"asshcli {__version__}")
         return 0
 
     cmd, rest = args[0], args[1:]

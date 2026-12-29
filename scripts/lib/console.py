@@ -59,6 +59,18 @@ def available() -> bool:
     return sys.stdin.isatty()
 
 
+def _console_target() -> tuple[str, Path | None]:
+    """向导进程的 (解释器, 脚本路径)。
+
+    脚本形态：另起一个 python 跑 console_setup.py 文件（现状）。
+    冻结形态：仓库里没有那个文件，改为 exe 拉起自己，经隐藏子命令
+    `--console-task` 分发到 console_setup.main（见 asshcli.main 顶部）。
+    """
+    if getattr(sys, "frozen", False):
+        return sys.executable, None
+    return sys.executable, _CONSOLE_SCRIPT
+
+
 def launch(task: str, payload: dict, timeout: float,
            handoff: float | None = None) -> tuple[str, dict]:
     """打开配置窗口并等待结果。
@@ -102,8 +114,9 @@ def launch(task: str, payload: dict, timeout: float,
     try:
         payload_file.write_text(json.dumps(payload, ensure_ascii=False),
                                 encoding="utf-8")
+        wizard_py, wizard_script = _console_target()
         cmd_file = launcher.write_cmd(
-            work, sys.executable, _CONSOLE_SCRIPT, task,
+            work, wizard_py, wizard_script, task,
             payload_file, result_file, pid_file, log_file,
             paths.data_dir(),
         )
@@ -152,8 +165,11 @@ def _launch_inline(task: str, payload: dict, timeout: float) -> tuple[str, dict]
     result_file = work / "result.json"
     payload_file = work / "payload.json"
     payload_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    cmd = [sys.executable, str(_CONSOLE_SCRIPT), task, str(payload_file),
-           str(result_file), str(work / "pid.json"), str(paths.data_dir())]
+    wizard_py, wizard_script = _console_target()
+    cmd = [wizard_py]
+    cmd.append("--console-task" if wizard_script is None else str(wizard_script))
+    cmd += [task, str(payload_file), str(result_file),
+            str(work / "pid.json"), str(paths.data_dir())]
     try:
         proc = subprocess.Popen(cmd, stdin=None)
     except Exception as exc:

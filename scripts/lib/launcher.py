@@ -42,10 +42,13 @@ def build_work_dir(base: Path, tag: str) -> Path:
     return work
 
 
-def write_cmd(work: Path, python: str, script: Path, task: str,
+def write_cmd(work: Path, python: str, script: Path | None, task: str,
               payload_file: Path, result_file: Path, pid_file: Path,
               log_file: Path, data_dir: Path) -> Path:
     """写启动脚本。只用 ASCII 字面量，路径原样带引号。
+
+    script 为 None 表示冻结形态：exe 拉起自己，`--console-task` 交
+    asshcli.main 分发（等价于脚本形态的 `python console_setup.py`）。
 
     stderr 重定向到单独的文件：cmd 的 `2>>` 会独占句柄，
     如果和窗口自己写的日志用同一个文件，python 里写日志会 PermissionError。
@@ -53,10 +56,11 @@ def write_cmd(work: Path, python: str, script: Path, task: str,
     cmd_file = work / "run.cmd"
     err_file = work / "stderr.log"
     work.mkdir(parents=True, exist_ok=True)
+    target = str(script) if script is not None else "--console-task"
     lines = [
         "@echo off",
         "title asshcli setup",
-        f'"{python}" "{script}" "{task}" "{payload_file}" '
+        f'"{python}" "{target}" "{task}" "{payload_file}" '
         f'"{result_file}" "{pid_file}" "{data_dir}" 2>>"{err_file}"',
     ]
     text = "\r\n".join(lines) + "\r\n"

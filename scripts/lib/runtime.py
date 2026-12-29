@@ -223,6 +223,13 @@ def ensure(argv: list[str] | None = None) -> None:
     成功则直接返回（可能已经 exec 到新解释器，永不返回）。
     失败抛 RuntimeError_。
     """
+    if getattr(sys, "frozen", False):
+        # 单文件版（PyInstaller onefile）：paramiko / cryptography 等依赖已内嵌，
+        # 没有 venv 概念，pip 自举整条链路（deps_ok / _reexec /
+        # find_base_python）不可达也不可达——它们会拿 sys.executable -c "..."
+        # 当解释器跑，冻结 exe 的语义完全不同，绝不能走到。
+        return
+
     if os.environ.get(_BOOT_FLAG) == "1":
         return
 
